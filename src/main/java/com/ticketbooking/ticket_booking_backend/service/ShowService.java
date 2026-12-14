@@ -1,10 +1,14 @@
 package com.ticketbooking.ticket_booking_backend.service;
 
 
+import com.ticketbooking.ticket_booking_backend.dto.ShowResponse;
+import com.ticketbooking.ticket_booking_backend.dto.ShowSeatResponse;
 import com.ticketbooking.ticket_booking_backend.exception.ResourceNotFoundException;
 import com.ticketbooking.ticket_booking_backend.model.*;
 import com.ticketbooking.ticket_booking_backend.repository.*;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -25,6 +29,43 @@ public class ShowService {
         this.seatRepository=seatRepository;
         this.showSeatRepository=showSeatRepository;
     }
+    private ShowResponse mapToShowResponse(Show show){
+        return new ShowResponse(show.getId(),
+                show.getMovie().getTitle(),
+                show.getMovie().getGenre(),
+                show.getMovie().getLanguage(),
+                show.getMovie().getDurationMinutes(),
+                show.getScreen().getTheatre().getName(),
+                show.getScreen().getTheatre().getCity(),
+                show.getScreen().getName(),
+                show.getShowTime(),
+                show.getTicketPrice());
+    }
+    private ShowSeatResponse mapToShowSeatResponse(ShowSeat showSeat){
+        return new ShowSeatResponse(showSeat.getId(),
+                showSeat.getSeat().getSeatNumber(),
+                showSeat.getSeat().getSeatType(),
+                showSeat.getPrice(),
+                showSeat.getStatus()
+                );
+    }
+    public Page<ShowResponse> searchShows(String city, String movieTitle, Pageable pageable){
+        boolean hasCity= (city !=null && !city.isBlank());
+        boolean hasTitle= (movieTitle !=null && !movieTitle.isBlank());
+
+        Page<Show> shows;
+        if(hasCity && hasTitle){
+            shows=showRepository.findByScreenTheatreCityIgnoreCaseAndMovieTitleContainingIgnoreCase(city, movieTitle, pageable);
+        } else if (hasCity) {
+            shows=showRepository.findByScreenTheatreCityIgnoreCase(city, pageable);
+        }
+        else if(hasTitle){
+            shows=showRepository.findByMovieTitleContainingIgnoreCase(movieTitle, pageable);
+        }
+        else
+            shows=showRepository.findAll(pageable);
+        return shows.map(this::mapToShowResponse);
+    }
 
     @Transactional
     public Show createShow(Long movieId, Long screenId, Show show){
@@ -43,8 +84,11 @@ public class ShowService {
         showSeatRepository.saveAll(showSeats);
         return savedShow;
     }
-    public List<ShowSeat> getSeatsForShow(Long showId){
-        return showSeatRepository.findByShowId(showId);
+    public List<ShowSeatResponse> getSeatsByShow(Long showId){
+        boolean exist=showRepository.existsById(showId);
+        if(!exist)
+            throw new ResourceNotFoundException("Show not found with id:"+showId);
+        return showSeatRepository.findById(showId).stream().map(this::mapToShowSeatResponse).toList();
     }
     public List<Show> getAllShows(){
         return showRepository.findAll();

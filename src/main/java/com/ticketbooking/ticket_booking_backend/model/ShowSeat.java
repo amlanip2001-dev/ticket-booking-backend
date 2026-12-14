@@ -1,7 +1,10 @@
 package com.ticketbooking.ticket_booking_backend.model;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name= "show_seats")
@@ -26,6 +29,14 @@ public class ShowSeat {
     @JoinColumn(name= "seat_id", nullable = false)
     private Seat seat;
 
+    @ManyToOne
+    @JoinColumn(name ="booking_id")
+    @JsonIgnore
+    private Booking booking;
+
+    @Column(name = "locked_at")
+    private LocalDateTime lockedAt;
+
     protected ShowSeat(){}
     public ShowSeat(Show show, Seat seat, SeatStatus status, double price){
         this.show=show;
@@ -36,7 +47,7 @@ public class ShowSeat {
     public Long getId(){
         return id;
     }
-    public SeatStatus getSeatStatus(){
+    public SeatStatus getStatus(){
         return status;
     }
     public Seat getSeat(){
@@ -47,6 +58,9 @@ public class ShowSeat {
     }
     public double getPrice(){
         return price;
+    }
+    public Booking getBooking(){
+        return booking;
     }
     public void setId(Long id){
         this.id=id;
@@ -62,6 +76,15 @@ public class ShowSeat {
     }
     public void setPrice(double price){
         this.price=price;
+    }
+    public void setBooking(Booking booking){
+        this.booking=booking;
+    }
+    public void setLockedAt(LocalDateTime lockedAt){
+        this.lockedAt=lockedAt;
+    }
+    public LocalDateTime getLockedAt(){
+        return lockedAt;
     }
 
 }

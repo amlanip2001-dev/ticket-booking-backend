@@ -1,27 +1,27 @@
 package com.ticketbooking.ticket_booking_backend.dto;
 
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
 import java.util.List;
 
 public class BookingRequest {
 
-    private Long userId;
+    @NotNull(message = "Show Id can't be empty")
     private Long showId;
+
+    @NotEmpty(message = "At least one seat must be selected")
+    @Size(max = 10, message = "Can't book more than 10 seat at once")
     private List<Long> showSeatIds;
 
     public BookingRequest(){}
 
-    public Long getUserId(){
-        return userId;
-    }
     public Long getShowId(){
         return showId;
     }
     public List<Long> getShowSeatIds(){
         return showSeatIds;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
     }
 
     public void setShowId(Long showId) {

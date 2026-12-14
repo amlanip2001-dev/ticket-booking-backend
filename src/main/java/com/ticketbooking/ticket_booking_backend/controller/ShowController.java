@@ -1,9 +1,16 @@
 package com.ticketbooking.ticket_booking_backend.controller;
 
 
+import com.ticketbooking.ticket_booking_backend.dto.ShowResponse;
+import com.ticketbooking.ticket_booking_backend.dto.ShowSeatResponse;
 import com.ticketbooking.ticket_booking_backend.model.Show;
 import com.ticketbooking.ticket_booking_backend.model.ShowSeat;
 import com.ticketbooking.ticket_booking_backend.service.ShowService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -33,7 +40,12 @@ public class ShowController {
     }
 
     @GetMapping("/{showId}/seats")
-    public List<ShowSeat> getShowSeats(@PathVariable Long showId){
-        return showService.getSeatsForShow(showId);
+    public ResponseEntity<List<ShowSeatResponse>> getShowSeats(@PathVariable Long showId){
+        return ResponseEntity.ok(showService.getSeatsByShow(showId));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<Page<ShowResponse>> searchShows(@RequestParam(required = false) String city, @RequestParam(required = false) String movieTitle, @PageableDefault(size = 10, sort = "showTime", direction = Sort.Direction.ASC)Pageable pageable){
+        return ResponseEntity.ok(showService.searchShows(city, movieTitle,pageable));
     }
 }

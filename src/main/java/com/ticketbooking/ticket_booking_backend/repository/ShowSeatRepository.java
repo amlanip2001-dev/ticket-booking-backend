@@ -17,8 +17,9 @@ public interface ShowSeatRepository extends JpaRepository<ShowSeat, Long> {
     List<ShowSeat> findByShowId(Long showId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT s FROM ShowSeat s WHERE s.show.id IN :showSeatIds")
+    @Query("SELECT s FROM ShowSeat s WHERE s.show.id = :showId AND s.id IN :showSeatIds")
     List<ShowSeat> findAllByShowIdAndIdInWithLock(@Param("showId") Long showId, @Param("showSeatIds") List<Long> seatIds);
 
+    List<ShowSeat> findByShowIdOrderBySeatSeatNumberAsc(Long showId);
 
 }

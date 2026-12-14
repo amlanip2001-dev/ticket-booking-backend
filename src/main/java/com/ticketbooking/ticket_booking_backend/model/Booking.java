@@ -21,8 +21,7 @@ public class Booking {
     @JoinColumn(name= "show_id", nullable = false)
     private Show show;
 
-    @OneToMany
-    @JoinColumn(name = "booking_id", nullable = false)
+    @OneToMany(mappedBy = "booking")
     private List<ShowSeat> bookedSeats;
 
     @Column(nullable = false)
@@ -35,12 +34,13 @@ public class Booking {
     private LocalDateTime bookingTime;
 
     protected Booking(){}
-    public Booking(User user, Show show, List<ShowSeat> bookedSeats, double totalAmount, BookingStatus status, LocalDateTime bookingTime){
+    public Booking(User user, Show show, List<ShowSeat> bookedSeats, double totalAmount, BookingStatus status){
         this.user=user;
         this.show=show;
         this.bookedSeats=bookedSeats;
+        this.totalAmount=totalAmount;
         this.status=status;
-        this.bookingTime=bookingTime;
+        this.bookingTime=LocalDateTime.now();
     }
     public Long getId() {
         return id;
