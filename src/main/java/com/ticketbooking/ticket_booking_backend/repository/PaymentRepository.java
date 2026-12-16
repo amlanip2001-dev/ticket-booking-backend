@@ -15,4 +15,5 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<Payment> findByBookingId(Long bookingId);
     Page<Payment> findByUserId(Long userId, Pageable pageable);
     boolean existsByBookingIdAndPaymentStatus(Long bookingId, PaymentStatus paymentStatus);
+    Optional<Payment> findByBookingIdAndPaymentStatus(Long bookingId, PaymentStatus paymentStatus);
 }

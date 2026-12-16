@@ -6,10 +6,7 @@ import com.ticketbooking.ticket_booking_backend.dto.BookingResponse;
 import com.ticketbooking.ticket_booking_backend.exception.ResourceNotFoundException;
 import com.ticketbooking.ticket_booking_backend.exception.SeatUnavailableException;
 import com.ticketbooking.ticket_booking_backend.model.*;
-import com.ticketbooking.ticket_booking_backend.repository.BookingRepository;
-import com.ticketbooking.ticket_booking_backend.repository.ShowRepository;
-import com.ticketbooking.ticket_booking_backend.repository.ShowSeatRepository;
-import com.ticketbooking.ticket_booking_backend.repository.UserRepository;
+import com.ticketbooking.ticket_booking_backend.repository.*;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.security.access.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class BookingService {
@@ -26,12 +24,14 @@ public class BookingService {
     private final ShowRepository showRepository;
     private final ShowSeatRepository showSeatRepository;
     private final BookingRepository bookingRepository;
+    private final PaymentRepository paymentRepository;
 
-    public BookingService(UserRepository userRepository, ShowRepository showRepository, ShowSeatRepository showSeatRepository, BookingRepository bookingRepository){
+    public BookingService(UserRepository userRepository, ShowRepository showRepository, ShowSeatRepository showSeatRepository, BookingRepository bookingRepository, PaymentRepository paymentRepository){
         this.userRepository=userRepository;
         this.showRepository=showRepository;
         this.showSeatRepository=showSeatRepository;
         this.bookingRepository=bookingRepository;
+        this.paymentRepository=paymentRepository;
     }
     private BookingResponse mapToBookingResponse(Booking booking){
          List<String> seatNumbers=booking.getBookedSeats().stream().map(showSeat -> showSeat.getSeat().getSeatNumber()).toList();
@@ -120,6 +120,10 @@ public class BookingService {
             seat.setBooking(null);
         }
         showSeatRepository.saveAll(lockedSeats);
+        if(booking.getStatus() == BookingStatus.CONFIRMED){
+            paymentRepository.findByBookingIdAndPaymentStatus(booking.getId(), PaymentStatus.SUCCESS)
+                    .ifPresent(payment -> payment.setPaymentStatus(PaymentStatus.REFUNDED));
+        }
         booking.setStatus(BookingStatus.CANCELLED);
         return mapToBookingResponse(bookingRepository.save(booking));
     }
