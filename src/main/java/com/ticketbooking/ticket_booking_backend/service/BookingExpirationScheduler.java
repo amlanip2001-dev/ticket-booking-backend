@@ -23,10 +23,10 @@ public class BookingExpirationScheduler {
         this.bookingRepository=bookingRepository;
         this.showSeatRepository=showSeatRepository;
     }
-    @Scheduled(fixedRate = 30000)
+    @Scheduled(fixedRate = 60000)
     @Transactional
     public void releaseExpiredBookings(){
-        LocalDateTime cutoffTime=LocalDateTime.now().minusMinutes(2);
+        LocalDateTime cutoffTime=LocalDateTime.now().minusMinutes(5);
         List<Booking> expiredBooking= bookingRepository.findAllByStatusAndBookingTimeBefore(BookingStatus.PENDING, cutoffTime);
 
         System.out.println("[Scheduler] Cutoff: " + cutoffTime + " | Found: " + expiredBooking.size());
@@ -49,7 +49,6 @@ public class BookingExpirationScheduler {
             booking.setStatus(BookingStatus.EXPIRED);
             bookingRepository.save(booking);
         }
-
     }
 
 }
