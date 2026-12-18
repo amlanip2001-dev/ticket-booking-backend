@@ -19,7 +19,7 @@ public class BookingResponse {
     private BookingStatus status;
     private LocalDateTime bookingTime;
 
-    protected BookingResponse(){}
+    public BookingResponse(){}
     public BookingResponse(Long id, Long userId, String movieTitle, String theatreName, String screenName, LocalDateTime showTime, List<String> seatNumbers, double totalPrice, BookingStatus status, LocalDateTime bookingTime){
         this.id=id;
         this.userId=userId;

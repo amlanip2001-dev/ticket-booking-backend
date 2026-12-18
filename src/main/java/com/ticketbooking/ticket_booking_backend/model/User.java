@@ -33,7 +33,7 @@ public class User implements UserDetails{
     @Column(nullable = false)
     private String phoneNumber;
 
-    protected User(){
+    public User(){
     }
     public User(String name, String email, String phoneNumber){
         this.name=name;

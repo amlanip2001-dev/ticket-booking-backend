@@ -33,7 +33,8 @@ public class Booking {
     @Column(nullable = false)
     private LocalDateTime bookingTime;
 
-    protected Booking(){}
+    public Booking(){}
+
     public Booking(User user, Show show, List<ShowSeat> bookedSeats, double totalAmount, BookingStatus status){
         this.user=user;
         this.show=show;
